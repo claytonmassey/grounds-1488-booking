@@ -14,12 +14,15 @@ export type BlockedDateRow = {
 };
 
 /**
- * Glass House and Seasonal Sets are the same physical room, so a block on
- * either one closes both.
+ * Glass House admin blocks also cover Glass House seasonal bookings
+ * (checked via venue). Barn blocks only cover Barn seasonal bookings.
  */
 function sharedRoomSlugs(slug: SpaceSlug): SpaceSlug[] {
   if (slug === SpaceSlug.GLASS_HOUSE || slug === SpaceSlug.SEASONAL_SETS) {
     return [SpaceSlug.GLASS_HOUSE, SpaceSlug.SEASONAL_SETS];
+  }
+  if (slug === SpaceSlug.BARN) {
+    return [SpaceSlug.BARN];
   }
   return [slug];
 }

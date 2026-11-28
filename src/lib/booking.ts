@@ -86,6 +86,8 @@ export type BookableUnit = {
   spaceId: string;
   seasonalSetId?: string;
   spaceSlug: SpaceSlug;
+  /** Physical venue for seasonal sets (Glass House or Barn). */
+  venueSlug?: SpaceSlug;
 };
 
 /**
@@ -93,32 +95,41 @@ export type BookableUnit = {
  */
 const PENDING_HOLD_MINUTES = 30;
 
-/** Glass House and Seasonal Sets share the same physical room. */
-function sharesGlassHouseRoom(slug: SpaceSlug) {
-  return slug === SpaceSlug.GLASS_HOUSE || slug === SpaceSlug.SEASONAL_SETS;
-}
-
 /**
- * Bookings that occupy the same physical room as this unit.
- * Glass House ↔ all seasonal sets are mutually exclusive.
+ * Bookings that occupy the same physical venue as this unit.
+ * Glass House ↔ Glass House seasonal sets only.
+ * Barn seasonal sets ↔ other Barn seasonal sets only.
  */
 async function sharedRoomBookingFilter(unit: BookableUnit) {
-  if (!sharesGlassHouseRoom(unit.spaceSlug)) {
+  if (unit.spaceSlug === SpaceSlug.GROUNDS) {
     return {
       spaceId: unit.spaceId,
       seasonalSetId: null as string | null,
     };
   }
 
-  const [glassHouse, seasonalParent] = await Promise.all([
-    getSpaceBySlug(SpaceSlug.GLASS_HOUSE),
-    getSpaceBySlug(SpaceSlug.SEASONAL_SETS),
-  ]);
+  const seasonalParent = await getSpaceBySlug(SpaceSlug.SEASONAL_SETS);
+  const venue =
+    unit.kind === "seasonal"
+      ? (unit.venueSlug ?? SpaceSlug.GLASS_HOUSE)
+      : unit.spaceSlug;
 
+  if (venue === SpaceSlug.BARN) {
+    return {
+      spaceId: seasonalParent.id,
+      seasonalSet: { venueSlug: SpaceSlug.BARN },
+    };
+  }
+
+  // Glass House standalone + Glass House seasonal sets share the room.
+  const glassHouse = await getSpaceBySlug(SpaceSlug.GLASS_HOUSE);
   return {
     OR: [
       { spaceId: glassHouse.id, seasonalSetId: null },
-      { spaceId: seasonalParent.id, seasonalSetId: { not: null } },
+      {
+        spaceId: seasonalParent.id,
+        seasonalSet: { venueSlug: SpaceSlug.GLASS_HOUSE },
+      },
     ],
   };
 }
@@ -204,6 +215,10 @@ export async function seasonalSetToBookable(
   set: SeasonalSet,
 ): Promise<BookableUnit> {
   const parent = await getSpaceBySlug(SpaceSlug.SEASONAL_SETS);
+  const venueSlug =
+    set.venueSlug === SpaceSlug.BARN
+      ? SpaceSlug.BARN
+      : SpaceSlug.GLASS_HOUSE;
   return {
     id: set.id,
     name: set.name,
@@ -218,17 +233,19 @@ export async function seasonalSetToBookable(
     spaceId: parent.id,
     seasonalSetId: set.id,
     spaceSlug: SpaceSlug.SEASONAL_SETS,
+    venueSlug,
   };
 }
 
 /**
- * Hours reserved for published seasonal sets on a date (same physical room).
- * Used to keep Glass House unavailable during seasonal windows, even with no bookings.
+ * Hours reserved by published Glass House seasonal sets on a date.
+ * Barn seasonal sets do not reserve Glass House hours.
  */
 async function seasonalReservedHours(bookingDate: string) {
   const sets = await prisma.seasonalSet.findMany({
     where: {
       published: true,
+      venueSlug: SpaceSlug.GLASS_HOUSE,
       availableFrom: { lte: bookingDate },
       availableTo: { gte: bookingDate },
     },
@@ -267,7 +284,12 @@ export async function getHourlyAvailability(
     unit.spaceSlug === SpaceSlug.GLASS_HOUSE
       ? seasonalReservedHours(bookingDate)
       : Promise.resolve(null),
-    blockedHoursForDate(unit.spaceSlug, bookingDate),
+    blockedHoursForDate(
+      unit.kind === "seasonal"
+        ? (unit.venueSlug ?? SpaceSlug.GLASS_HOUSE)
+        : unit.spaceSlug,
+      bookingDate,
+    ),
   ]);
 
   const today = format(new Date(), "yyyy-MM-dd");

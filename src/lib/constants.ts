@@ -2,9 +2,27 @@ export const SpaceSlug = {
   GROUNDS: "GROUNDS",
   GLASS_HOUSE: "GLASS_HOUSE",
   SEASONAL_SETS: "SEASONAL_SETS",
+  BARN: "BARN",
 } as const;
 
 export type SpaceSlug = (typeof SpaceSlug)[keyof typeof SpaceSlug];
+
+/** Physical venues a seasonal set can occupy. */
+export const SEASONAL_VENUES = [
+  SpaceSlug.GLASS_HOUSE,
+  SpaceSlug.BARN,
+] as const;
+
+export type SeasonalVenue = (typeof SEASONAL_VENUES)[number];
+
+export const SEASONAL_VENUE_LABELS: Record<SeasonalVenue, string> = {
+  GLASS_HOUSE: "The Glass House",
+  BARN: "The Barn",
+};
+
+export function isSeasonalVenue(value: string): value is SeasonalVenue {
+  return (SEASONAL_VENUES as readonly string[]).includes(value);
+}
 
 export const BookingPurpose = {
   PHOTOGRAPHY: "PHOTOGRAPHY",
@@ -17,12 +35,14 @@ const SPACE_PATHS: Record<SpaceSlug, string> = {
   GROUNDS: "grounds",
   GLASS_HOUSE: "glass-house",
   SEASONAL_SETS: "seasonal-sets",
+  BARN: "barn",
 };
 
 const PATH_TO_SLUG: Record<string, SpaceSlug> = {
   grounds: "GROUNDS",
   "glass-house": "GLASS_HOUSE",
   "seasonal-sets": "SEASONAL_SETS",
+  barn: "BARN",
 };
 
 export const SPACE_COPY: Record<
@@ -47,6 +67,11 @@ export const SPACE_COPY: Record<
     tagline: "Styled seasonal rooms — book the set that fits your shoot",
     purposes: [BookingPurpose.PHOTOGRAPHY],
     rateLabel: "From $200 / hour",
+  },
+  BARN: {
+    tagline: "Barn venue — book through Seasonal Sets only",
+    purposes: [BookingPurpose.PHOTOGRAPHY],
+    rateLabel: "Seasonal rates",
   },
 };
 
@@ -89,6 +114,16 @@ export const SPACES: Record<SpaceSlug, SpaceInfo> = {
       "Limited-run styled rooms. Each set has its own dates, rate, and capacity.",
     hourlyRate: 20000,
     maxCapacity: 4,
+    openHour: 8,
+    closeHour: 20,
+  },
+  BARN: {
+    slug: "BARN",
+    name: "The Barn",
+    description:
+      "The Barn is booked through Seasonal Sets only — not as a standalone space.",
+    hourlyRate: 20000,
+    maxCapacity: 1,
     openHour: 8,
     closeHour: 20,
   },

@@ -7,6 +7,7 @@ import {
 } from "@/app/admin/seasonal-sets/AdminSeasonalSetsManager";
 import { requireAdminPage } from "@/lib/admin";
 import { logoutAction } from "@/lib/actions";
+import { isSeasonalVenue } from "@/lib/constants";
 import { prisma } from "@/lib/prisma";
 
 export const metadata: Metadata = {
@@ -38,6 +39,7 @@ export default async function AdminSeasonalSetsPage() {
     description: row.description,
     imageUrl: row.imageUrl,
     imageAlt: row.imageAlt,
+    venueSlug: isSeasonalVenue(row.venueSlug) ? row.venueSlug : "GLASS_HOUSE",
     hourlyRate: row.hourlyRate,
     openHour: row.openHour,
     closeHour: row.closeHour,
@@ -54,9 +56,9 @@ export default async function AdminSeasonalSetsPage() {
         <p className="section-kicker">Admin</p>
         <h1 className="page-title">Seasonal Sets</h1>
         <p className="page-lede">
-          Create themed rooms with their own dates and hourly rates. Customers
-          browse every published set, then book only inside each set&apos;s
-          window.
+          Create themed rooms with their own dates, hourly rates, and location
+          (Glass House or Barn). Glass House sets block Glass House bookings;
+          Barn sets do not.
         </p>
         <AdminNav current="seasonal" />
         <AdminSeasonalSetsManager initialSets={initialSets} />

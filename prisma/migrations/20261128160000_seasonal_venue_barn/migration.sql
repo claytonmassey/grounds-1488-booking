@@ -1,0 +1,2 @@
+-- AlterEnum
+ALTER TYPE "SpaceSlug" ADD VALUE IF NOT EXISTS 'BARN';

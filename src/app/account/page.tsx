@@ -6,7 +6,12 @@ import { CancelBookingButton } from "@/components/CancelBookingButton";
 import { ChangePasswordForm } from "@/components/ChangePasswordForm";
 import { logoutAction } from "@/lib/actions";
 import { getSession } from "@/lib/auth";
-import { formatHourLabel, formatMoney, spacePath } from "@/lib/constants";
+import {
+  formatHourLabel,
+  formatMoney,
+  spacePath,
+  type SpaceSlug,
+} from "@/lib/constants";
 import { prisma } from "@/lib/prisma";
 
 export const metadata: Metadata = {
@@ -147,7 +152,7 @@ function BookingCard({
     partySize: number;
     totalAmountCents: number;
     refundAmountCents: number | null;
-    space: { name: string; slug: "GROUNDS" | "GLASS_HOUSE" | "SEASONAL_SETS" };
+    space: { name: string; slug: SpaceSlug };
     seasonalSet: { name: string; slug: string } | null;
   };
 }) {

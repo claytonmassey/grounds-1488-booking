@@ -12,6 +12,8 @@ enum SpaceSlug {
   GROUNDS
   GLASS_HOUSE
   SEASONAL_SETS
+  /// Physical venue used only through Seasonal Sets (not a standalone bookable space).
+  BARN
 }
 
 enum BookingPurpose {
@@ -105,6 +107,8 @@ model SeasonalSet {
   description   String    @default("")
   imageUrl      String
   imageAlt      String    @default("")
+  /// Physical venue for this set. GLASS_HOUSE blocks Glass House; BARN does not.
+  venueSlug     SpaceSlug @default(GLASS_HOUSE)
   /// Hourly rate in cents
   hourlyRate    Int
   maxCapacity   Int       @default(1)
@@ -123,6 +127,7 @@ model SeasonalSet {
 
   @@index([published, sortOrder])
   @@index([availableFrom, availableTo])
+  @@index([venueSlug])
 }
 
 model Booking {

@@ -166,6 +166,22 @@ const DEFAULT_SPACE_MARKETING: Record<
       },
     ],
   },
+  BARN: {
+    kicker: "Seasonal only",
+    tagline: SPACE_COPY.BARN.tagline,
+    cardBlurb:
+      "The Barn is available through Seasonal Sets only — not as a standalone hourly booking.",
+    bullets: [
+      "Book via Seasonal Sets",
+      "Does not block Glass House",
+      "Limited seasonal windows",
+    ],
+    purposes: [BookingPurpose.PHOTOGRAPHY],
+    pageIntro: "The Barn is booked through Seasonal Sets.",
+    pageBody:
+      "Choose a barn seasonal set to reserve this venue. It does not appear as a standalone space.",
+    gallery: [],
+  },
 };
 
 function asStringArray(value: unknown): string[] {

@@ -20,7 +20,8 @@ const TARGET_LABELS: Record<Target, string> = {
   ALL: "All spaces",
   GROUNDS: "The Grounds",
   GLASS_HOUSE: "Glass House",
-  SEASONAL_SETS: "Seasonal Sets",
+  BARN: "The Barn",
+  SEASONAL_SETS: "Seasonal Sets (legacy)",
 };
 
 const HOUR_OPTIONS = Array.from({ length: 25 }, (_, hour) => hour);

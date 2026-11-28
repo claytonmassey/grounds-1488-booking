@@ -2,7 +2,13 @@
 
 import { FormEvent, useState, useTransition } from "react";
 import { ImageUploadField } from "@/components/ImageUploadField";
-import { formatDateRange, formatMoney, slugify } from "@/lib/constants";
+import {
+  formatDateRange,
+  formatMoney,
+  SEASONAL_VENUE_LABELS,
+  slugify,
+  type SeasonalVenue,
+} from "@/lib/constants";
 
 export type AdminSeasonalSet = {
   id: string;
@@ -11,6 +17,7 @@ export type AdminSeasonalSet = {
   description: string;
   imageUrl: string;
   imageAlt: string;
+  venueSlug: SeasonalVenue;
   hourlyRate: number;
   openHour: number;
   closeHour: number;
@@ -27,6 +34,7 @@ type FormState = {
   description: string;
   imageUrl: string;
   imageAlt: string;
+  venueSlug: SeasonalVenue;
   hourlyRateDollars: string;
   openHour: string;
   closeHour: string;
@@ -44,6 +52,7 @@ const emptyForm = (): FormState => ({
   description: "",
   imageUrl: "",
   imageAlt: "",
+  venueSlug: "GLASS_HOUSE",
   hourlyRateDollars: "200",
   openHour: "8",
   closeHour: "20",
@@ -62,6 +71,7 @@ function formFromSet(set: AdminSeasonalSet): FormState {
     description: set.description,
     imageUrl: set.imageUrl,
     imageAlt: set.imageAlt,
+    venueSlug: set.venueSlug,
     hourlyRateDollars: String(set.hourlyRate / 100),
     openHour: String(set.openHour),
     closeHour: String(set.closeHour),
@@ -86,6 +96,7 @@ function payloadFromForm(form: FormState) {
     description: form.description,
     imageUrl: form.imageUrl,
     imageAlt: form.imageAlt,
+    venueSlug: form.venueSlug,
     hourlyRateDollars: Number(form.hourlyRateDollars),
     openHour: Number(form.openHour),
     closeHour: Number(form.closeHour),
@@ -232,6 +243,7 @@ export function AdminSeasonalSetsManager({
                   <div className="admin-seasonal-card-copy">
                     <strong>{set.name}</strong>
                     <span>
+                      {SEASONAL_VENUE_LABELS[set.venueSlug]} ·{" "}
                       {formatDateRange(set.availableFrom, set.availableTo)} ·{" "}
                       {formatMoney(set.hourlyRate)}/hr
                     </span>
@@ -336,6 +348,29 @@ export function AdminSeasonalSetsManager({
                   }))
                 }
               />
+            </label>
+            <label className="field">
+              <span>Location</span>
+              <select
+                value={form.venueSlug}
+                onChange={(e) =>
+                  setForm((current) => ({
+                    ...current,
+                    venueSlug: e.target.value as SeasonalVenue,
+                  }))
+                }
+              >
+                <option value="GLASS_HOUSE">
+                  The Glass House (blocks Glass House bookings)
+                </option>
+                <option value="BARN">
+                  The Barn (does not block Glass House)
+                </option>
+              </select>
+              <span className="hint">
+                The Barn is only bookable through Seasonal Sets. Glass House
+                sets reserve those hours on the Glass House calendar.
+              </span>
             </label>
           </div>
         </section>

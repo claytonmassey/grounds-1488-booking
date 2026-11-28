@@ -34,7 +34,7 @@ export default async function SpacePage({ params }: PageProps) {
   const { space: spaceParam } = await params;
   const slug = slugFromPath(spaceParam);
   if (!slug) notFound();
-  if (slug === "SEASONAL_SETS") redirect("/seasonal-sets");
+  if (slug === "SEASONAL_SETS" || slug === "BARN") redirect("/seasonal-sets");
 
   const [space, allSpaces] = await Promise.all([
     getSpaceContent(slug),

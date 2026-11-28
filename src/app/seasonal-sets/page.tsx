@@ -105,6 +105,10 @@ export default async function SeasonalSetsPage() {
                     </p>
                     <h2>{set.name}</h2>
                     <p>
+                      {set.venueSlug === "BARN"
+                        ? "The Barn"
+                        : "The Glass House"}{" "}
+                      ·{" "}
                       {statusLabel(status, set.availableFrom, set.availableTo)} ·{" "}
                       {formatMoney(set.hourlyRate)} PH
                     </p>

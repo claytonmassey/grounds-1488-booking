@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { BookingPurpose } from "@prisma/client";
+import { BookingPurpose, SpaceSlug } from "@prisma/client";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import { slugify } from "@/lib/constants";
 import { prisma } from "@/lib/prisma";
+
+const venueSchema = z.enum([SpaceSlug.GLASS_HOUSE, SpaceSlug.BARN]);
 
 const setSchema = z
   .object({
@@ -32,6 +34,7 @@ const setSchema = z
         "Use a full URL or an uploaded /uploads/… path",
       ),
     imageAlt: z.string().trim().max(200).optional().default(""),
+    venueSlug: venueSchema.default(SpaceSlug.GLASS_HOUSE),
     hourlyRateDollars: z.number().positive().max(10000),
     openHour: z.number().int().min(0).max(23),
     closeHour: z.number().int().min(1).max(24),
@@ -83,6 +86,7 @@ export async function PATCH(request: NextRequest, { params }: Params) {
         description: body.description ?? "",
         imageUrl: body.imageUrl,
         imageAlt: body.imageAlt ?? "",
+        venueSlug: body.venueSlug,
         hourlyRate: Math.round(body.hourlyRateDollars * 100),
         maxCapacity: 1,
         openHour: body.openHour,
