@@ -141,6 +141,11 @@ export default async function AdminBookingsPage({ searchParams }: PageProps) {
                           {booking.customerEmail}
                           {booking.user ? " · account" : " · guest"}
                         </span>
+                        {booking.customerPhone ? (
+                          <span className="admin-table-sub">
+                            {booking.customerPhone}
+                          </span>
+                        ) : null}
                       </td>
                       <td>
                         {booking.hours}h ·{" "}
