@@ -8,6 +8,7 @@ import {
 import { addDays, format, parseISO } from "date-fns";
 import { z } from "zod";
 import { blockedHoursForDate } from "./blocked-dates";
+import { businessCurrentHour, businessToday } from "./business-time";
 import { formatHourLabel, SPACE_COPY } from "./constants";
 import { prisma } from "./prisma";
 
@@ -292,8 +293,9 @@ export async function getHourlyAvailability(
     ),
   ]);
 
-  const today = format(new Date(), "yyyy-MM-dd");
-  const currentHour = new Date().getHours();
+  // Use studio local time so same-day morning slots stay open on Vercel (UTC).
+  const today = businessToday();
+  const currentHour = businessCurrentHour();
 
   const slots: HourSlot[] = [];
 
@@ -312,7 +314,7 @@ export async function getHourlyAvailability(
 
     const remainingCapacity = Math.max(unit.maxCapacity - used, 0);
     const isPast =
-      bookingDate < today || (bookingDate === today && hour <= currentHour);
+      bookingDate < today || (bookingDate === today && hour < currentHour);
     const outsideWindow =
       (unit.availableFrom && bookingDate < unit.availableFrom) ||
       (unit.availableTo && bookingDate > unit.availableTo);
@@ -385,7 +387,7 @@ export async function assertBookingAvailable(input: {
     );
   }
 
-  const minDate = format(new Date(), "yyyy-MM-dd");
+  const minDate = businessToday();
   // Seasonal sets may open further out than the default 90-day book-ahead.
   const maxDate =
     unit.availableTo ?? format(addDays(new Date(), 90), "yyyy-MM-dd");
